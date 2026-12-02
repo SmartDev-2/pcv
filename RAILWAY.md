@@ -12,6 +12,13 @@ Worker ini bukan web server dan tidak memerlukan domain publik.
    dihubungkan. Jangan commit `.env` atau secret.
 2. Di Railway, buat project dari repository GitHub ini dan pilih branch tersebut.
    Railway akan membangun service menggunakan `Dockerfile` di root repository.
+   Di **Service → Settings → Build**:
+
+   - Builder: Dockerfile (terdeteksi otomatis).
+   - Build Command: kosongkan; proses build sudah ada di `Dockerfile`.
+   - Start Command: biarkan default dari Dockerfile, atau isi
+     `python -u pipeline.py` jika Railway meminta command secara eksplisit.
+
 3. Tambahkan environment variables berikut di **Service → Variables**:
 
    | Variable | Wajib | Keterangan |
@@ -25,8 +32,9 @@ Worker ini bukan web server dan tidak memerlukan domain publik.
    \*Atur salah satu dari `FIREBASE_DATABASE_URL` atau `FIREBASE_PROJECT_ID`.
    Jika Firebase Rules memerlukan autentikasi, atur juga `FIREBASE_AUTH_TOKEN`.
 
-4. Atur **Restart Policy** ke `Always` dan jalankan satu replica saja agar worker
-   tidak memproses gambar yang sama secara bersamaan.
+4. Di pengaturan deployment, set **Restart Policy** ke `Always`, satu replica,
+   matikan **Serverless**, dan jangan set healthcheck path atau public domain.
+   Worker ini polling Supabase tiap 10 detik dan bukan HTTP server.
 5. Deploy, lalu periksa **Deploy Logs**. Saat berjalan, log menampilkan
    `Worker aktif` dan status pemeriksaan gambar.
 
